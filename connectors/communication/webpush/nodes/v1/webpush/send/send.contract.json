@@ -1,7 +1,7 @@
 {
   "id": "webpush/send@1",
   "implements": "push/send@1",
-  "description": "Sends a notification to browser push subscriptions with the Web Push protocol: the payload ({title, body, data, badge} as JSON) encrypted for each subscription with aes128gcm (RFC 8291) and each request signed with VAPID (RFC 8292). A token is a PushSubscription's JSON string ({endpoint, keys: {p256dh, auth}}), as the browser's subscription.toJSON() gives it. The webpush connection holds vapidPublicKey, vapidPrivateKey (base64url) and subject (mailto: or https:). Only https endpoints on a host name are reached, never an IP address or localhost, and redirects are not followed (connection field insecureEndpoints=true lifts that, for tests). Answers how many push services accepted and, per failed token, a reason: expired (404/410: the subscription is gone, delete it), invalid_token (not a usable subscription) or the error code its push service answered. Throws only when nothing was sent and no failure was the token's own. Push services take no idempotency key: each message carries a Topic from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
+  "description": "Sends a notification to browser push subscriptions with the Web Push protocol: the payload ({title, body, data, badge} as JSON) encrypted for each subscription with aes128gcm (RFC 8291) and each request signed with VAPID (RFC 8292). A token is a PushSubscription's JSON string ({endpoint, keys: {p256dh, auth}}), as the browser's subscription.toJSON() gives it. The webpush connection holds vapidPublicKey, vapidPrivateKey (base64url) and subject (mailto: or https:). Only https endpoints on a host name are reached, never an IP address or localhost, and redirects are not followed (connection field insecureEndpoints=true lifts that, for tests). Answers how many push services accepted and, per failed token, a reason: expired (404/410: the subscription is gone, delete it), invalid_token (not a usable subscription) or the error code its push service answered. Throws only when nothing was sent and no failure was the token's own. Push services take no idempotency key: each message carries a Topic from the input topic, or from the step key, and a step that has started before sends nothing and answers status maybe_sent.",
   "input": {
     "type": "object",
     "properties": {
@@ -37,6 +37,28 @@
         "type": "integer",
         "minimum": 0,
         "description": "Carried in the payload for the service worker (setAppBadge)."
+      },
+      "ttlSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2419200,
+        "description": "How long the push service keeps it for a device that is offline: 4 weeks when absent. 0: now or never."
+      },
+      "urgency": {
+        "type": "string",
+        "enum": [
+          "very-low",
+          "low",
+          "normal",
+          "high"
+        ],
+        "description": "RFC 8030: high also wakes a phone that is saving battery. normal when absent."
+      },
+      "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "What the message is about: a later one on the same topic takes the place of one still waiting for the device. Only its hash is sent. The step itself when absent."
       }
     },
     "required": [

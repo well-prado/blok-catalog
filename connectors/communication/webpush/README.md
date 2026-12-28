@@ -6,7 +6,7 @@ Sends browser push notifications with the Web Push protocol: the payload encrypt
 
 | Node | Implements | What it does | Errors | Effects |
 |---|---|---|---|---|
-| `webpush/send@1` | `push/send@1` | `{tokens[], title, body, data?, badge?}` → `{status: "sent" \| "maybe_sent", sent, failed[{token, reason}]}`: one encrypted POST per subscription (20 at a time) | `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout` | `webpush.send` |
+| `webpush/send@1` | `push/send@1` | `{tokens[], title, body, data?, badge?, ttlSeconds?, urgency?, topic?}` → `{status: "sent" \| "maybe_sent", sent, failed[{token, reason}]}`: one encrypted POST per subscription (20 at a time) | `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout` | `webpush.send` |
 
 A token is a PushSubscription as JSON, what `JSON.stringify(subscription)` gives in the browser:
 `{"endpoint": "https://..", "keys": {"p256dh": "..", "auth": ".."}}`. The service worker receives
@@ -42,7 +42,14 @@ blokctl connection add webpush --name webpush --field vapidPublicKey=<public> --
 No push service takes an idempotency key. The node sends only when `ctx.stepStarts` is 1; a step that has started
 before sends nothing and answers `{"status": "maybe_sent", "sent": 0, "failed": []}`. Each message also carries a
 `Topic` derived from the step key, so a duplicate still waiting in the push service (an offline browser) replaces
-the first. Messages are kept 4 weeks (`TTL`), urgency normal.
+the first.
+
+## When it arrives late
+
+A phone may be off for hours. Without more, the push service keeps a message 4 weeks and delivers it at normal urgency.
+For news that ages, say so: `ttlSeconds` drops it after that long (0: now or never), `urgency: "high"` wakes a phone that
+is saving battery, and messages with the same `topic` (an order's id) replace each other while they wait, so the device
+gets only the last one.
 
 ## Use it
 
@@ -83,4 +90,5 @@ From `examples/webpush-notify.json`:
 
 ## Changelog
 
+- 0.2.0 (2026-12-28): `webpush/send@1` takes `ttlSeconds`, `urgency` and `topic`; without them it sends as before.
 - 0.1.0 (2026-12-20): first version, with `webpush/send@1` (Plane CAT-17).
