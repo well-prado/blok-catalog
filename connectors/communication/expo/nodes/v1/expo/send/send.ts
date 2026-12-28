@@ -2,7 +2,12 @@
 // 100 messages per request. The optional access token comes only from the step's `expo` connection. Expo takes no
 // idempotency key, so a step that has started before (ctx.stepStarts > 1) sends nothing and answers maybe_sent.
 
-type Input = { tokens: string[]; title: string; body: string; data?: Record<string, string>; badge?: number };
+import { createHash } from "node:crypto";
+
+type Input = {
+  tokens: string[]; title: string; body: string; data?: Record<string, string>; badge?: number;
+  ttlSeconds?: number; urgency?: "normal" | "high"; topic?: string; channelId?: string;
+};
 type Ctx = { stepStarts?: number | null; connections?: { expo?: { accessToken?: string; apiBase?: string } } };
 type Failure = { token: string; reason: string };
 type Ticket = { token: string; id: string };
@@ -24,9 +29,17 @@ function codeFor(status: number): Code {
   return "invalid_input";
 }
 
+// Apple refuses a collapse id over 64 bytes.
+const topicId = (topic?: string) => (topic && Buffer.byteLength(topic) > 64 ? createHash("sha256").update(topic).digest("hex") : topic);
+
 // One request of up to 100 messages; every token in it gets a result.
 async function sendBatch(url: string, headers: Record<string, string>, tokens: string[], input: Input): Promise<Result[]> {
-  const messages = tokens.map((to) => ({ to, title: input.title, body: input.body, data: input.data, badge: input.badge, sound: "default" }));
+  const topic = topicId(input.topic);
+  const messages = tokens.map((to) => ({
+    to, title: input.title, body: input.body, data: input.data, badge: input.badge, sound: "default",
+    // collapseId replaces one in transit, and one on an iPhone's screen; tag, one on an Android's.
+    ttl: input.ttlSeconds, priority: input.urgency, collapseId: topic, tag: topic, channelId: input.channelId,
+  }));
   const all = (code: Code, detail: string) => tokens.map((token) => ({ token, reason: code, code, detail }));
   let res: Response;
   let body: any = null;

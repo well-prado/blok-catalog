@@ -22900,10 +22900,11 @@
         {
           "connections": {
             "expo": {
+              "optional": true,
               "provider": "expo"
             }
           },
-          "description": "Sends a push notification to Expo push tokens (ExponentPushToken[..]) through the Expo push API, in batches of 100. The expo connection holds an optional accessToken (when the project turns on enhanced push security) and an optional apiBase. Answers how many Expo accepted, the ticket id per accepted token (to read its receipt later) and, per failed token, a reason: expired (DeviceNotRegistered: forget the token), invalid_token (not an Expo push token), Expo's ticket error (MessageTooBig, MessageRateExceeded, MismatchSenderId, InvalidCredentials) or the error code that stopped its batch. Throws only when nothing was sent and no failure was the token's own. Expo takes no idempotency key: a step that has started before sends nothing and answers status maybe_sent.",
+          "description": "Sends a push notification to Expo push tokens (ExponentPushToken[..]) through the Expo push API, in batches of 100. The expo connection may be left out: it holds an optional accessToken (when the project turns on enhanced push security) and an optional apiBase. ttlSeconds, urgency, topic and channelId say how long it is worth, how much it insists and what it replaces. Answers how many Expo accepted, the ticket id per accepted token (to read its receipt later) and, per failed token, a reason: expired (DeviceNotRegistered: forget the token), invalid_token (not an Expo push token), Expo's ticket error (MessageTooBig, MessageRateExceeded, MismatchSenderId, InvalidCredentials) or the error code that stopped its batch. Throws only when nothing was sent and no failure was the token's own. Expo takes no idempotency key: a step that has started before sends nothing and answers status maybe_sent.",
           "effects": [
             "expo.send"
           ],
@@ -22929,6 +22930,12 @@
                 "minLength": 1,
                 "type": "string"
               },
+              "channelId": {
+                "description": "The Android notification channel. One the app never made shows nothing on that phone.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
               "data": {
                 "additionalProperties": {
                   "type": "string"
@@ -22951,6 +22958,26 @@
                 "maxItems": 10000,
                 "minItems": 1,
                 "type": "array"
+              },
+              "topic": {
+                "description": "What it is about: a later one on the same topic takes the place of the earlier one, waiting or already on the screen. One over 64 bytes goes as its hash.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "ttlSeconds": {
+                "description": "How long Expo's services keep it for a device that is offline: 4 weeks when absent. 0: now or never.",
+                "maximum": 2419200,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "urgency": {
+                "description": "high wakes a sleeping Android phone. The platform's own when absent: normal on Android, high on iOS.",
+                "enum": [
+                  "normal",
+                  "high"
+                ],
+                "type": "string"
               }
             },
             "required": [
@@ -23026,7 +23053,7 @@
         }
       ],
       "path": "connectors/communication/expo",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "communication",

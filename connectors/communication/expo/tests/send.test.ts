@@ -56,6 +56,20 @@ test("without an access token it sends no authorization header", async () => {
   expect(fake.requests[0]!.headers.get("authorization")).toBeNull();
 });
 
+test("says how long it is worth, how much it insists, what it replaces and its Android channel", async () => {
+  await execute({ tokens: [tok(1)], ...msg, ttlSeconds: 20, urgency: "high", topic: "offer", channelId: "offers" }, ctx());
+  expect(fake.requests[0]!.body).toEqual([{ to: tok(1), ...msg, sound: "default", ttl: 20, priority: "high", collapseId: "offer", tag: "offer", channelId: "offers" }]);
+  await execute({ tokens: [tok(1)], ...msg, ttlSeconds: 0, topic: "é".repeat(40) }, ctx());
+  const [long] = fake.requests[1]!.body;
+  expect(long.ttl).toBe(0);
+  expect(long.collapseId).toMatch(/^[0-9a-f]{64}$/);
+  expect(long.tag).toBe(long.collapseId);
+});
+
+test("the connection is optional", () => {
+  expect(contract.connections.expo.optional).toBe(true);
+});
+
 test("250 tokens go in batches of 100, 100 and 50", async () => {
   const tokens = Array.from({ length: 250 }, (_, i) => tok(i));
   const out = await execute({ tokens, ...msg }, ctx());
