@@ -1,10 +1,10 @@
 {
   "name": "plane",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "category": "dev",
-  "description": "Create Plane work items and comment on them through the public API v1, safe to retry through external_id.",
-  "keywords": ["plane", "issue", "work item", "ticket", "task", "comment", "project management", "tarefa"],
-  "nodes": ["plane/comment@1", "plane/create-issue@1"],
+  "description": "Create Plane work items, comment on them and change their state through the public API v1, safe to retry.",
+  "keywords": ["plane", "issue", "work item", "ticket", "task", "comment", "state", "status", "project management", "tarefa"],
+  "nodes": ["plane/comment@1", "plane/create-issue@1", "plane/set-state@1"],
   "connections": {
     "plane": {
       "provider": "plane",

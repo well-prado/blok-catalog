@@ -1,6 +1,6 @@
-// The one place the plane nodes talk HTTP to the Plane public API v1 (header X-API-Key). `post` throws the contract's
-// codes for an outside failure and answers a 409 as it came (the nodes read it as "already exists"). Never put the API
-// key in an error message.
+// The one place the plane nodes talk HTTP to the Plane public API v1 (header X-API-Key). `get`, `post` and `patch`
+// throw the contract's codes for an outside failure; `post` answers a 409 as it came (the nodes read it as "already
+// exists"). Never put the API key in an error message.
 
 export type Conn = { apiKey?: string; apiBase?: string };
 export type Ctx = { stepKey?: string | null; attempt?: number; stepStarts?: number | null; connections?: { plane?: Conn } };
@@ -37,41 +37,58 @@ export function textToHtml(text: string): string {
   return blocks.map((b) => `<p>${b.split("\n").map(esc).join("<br />")}</p>`).join("");
 }
 
+type Method = "GET" | "POST" | "PATCH";
+
 export function plane(ctx: Ctx) {
   const conn = ctx.connections?.plane;
   if (!conn?.apiKey) throw new Error("the plane connection has no apiKey field");
   const base = (conn.apiBase ?? "https://api.plane.so").replace(/\/+$/, "");
   const apiKey = conn.apiKey;
 
-  async function post(path: string, body: unknown, what: string): Promise<Answer> {
+  async function call(method: Method, path: string, body: unknown, what: string): Promise<Answer> {
     let res: Response;
     let text: string;
+    const headers: Record<string, string> = { "x-api-key": apiKey, accept: "application/json" };
+    if (body !== undefined) headers["content-type"] = "application/json";
     try {
       res = await fetch(base + path, {
-        method: "POST",
-        headers: { "x-api-key": apiKey, accept: "application/json", "content-type": "application/json" },
-        body: JSON.stringify(body),
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       text = await res.text();
     } catch (e: any) {
-      if (e?.name === "TimeoutError") throw fail("timeout", `Plane did not answer in ${TIMEOUT_MS / 1000} s; a retry finds the ${what} if it was made`);
-      const why = NEVER_LEFT.has(e?.code) ? "nothing was sent" : `a retry finds the ${what} if it was made`;
+      if (e?.name === "TimeoutError") {
+        const hint = method === "GET" ? `while reading ${what}` : method === "PATCH" ? `a retry finds the ${what} updated or sets it` : `a retry finds the ${what} if it was made`;
+        throw fail("timeout", `Plane did not answer in ${TIMEOUT_MS / 1000} s${method === "GET" ? ` ${hint}` : `; ${hint}`}`);
+      }
+      const why = NEVER_LEFT.has(e?.code)
+        ? "nothing was sent"
+        : method === "GET"
+          ? "nothing was changed"
+          : method === "PATCH"
+            ? `a retry finds the ${what} updated or sets it`
+            : `a retry finds the ${what} if it was made`;
       throw fail("upstream_unavailable", `Plane could not be reached (${e?.name === "TimeoutError" ? "timeout" : e?.code ?? e?.name}); ${why}`);
     }
     let data: any = null;
     try {
       data = text ? JSON.parse(text) : null;
     } catch {}
-    if (res.ok || res.status === 409) return { status: res.status, body: data };
-    throw planeError(res, data, what);
+    if (res.ok || (method === "POST" && res.status === 409)) return { status: res.status, body: data };
+    throw planeError(res, data, what, method);
   }
 
-  return { post };
+  return {
+    get: (path: string, what: string) => call("GET", path, undefined, what),
+    post: (path: string, body: unknown, what: string) => call("POST", path, body, what),
+    patch: (path: string, body: unknown, what: string) => call("PATCH", path, body, what),
+  };
 }
 
 // Plane says {detail} or {error}, or a field's list of messages ({"name": ["This field is required."]}).
-function planeError(res: Response, data: any, what: string): Error {
+function planeError(res: Response, data: any, what: string, method: Method): Error {
   const fields = data && typeof data === "object" && !data.detail && !data.error
     ? Object.entries(data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(" ") : String(v)}`).join("; ")
     : "";
@@ -85,6 +102,9 @@ function planeError(res: Response, data: any, what: string): Error {
   if (s === 401) return fail("unauthorized", said);
   if (s === 403) return fail("forbidden", said);
   if (s === 404) return fail("not_found", said);
+  if (s === 409) return fail("conflict", said);
   if (s < 500) return fail("invalid_input", said);
-  return fail("upstream_unavailable", `${said}; a retry finds the ${what} if it was made`);
+  if (method === "GET") return fail("upstream_unavailable", said);
+  const hint = method === "PATCH" ? `a retry finds the ${what} updated or sets it` : `a retry finds the ${what} if it was made`;
+  return fail("upstream_unavailable", `${said}; ${hint}`);
 }

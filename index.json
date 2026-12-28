@@ -61805,7 +61805,7 @@
         }
       },
       "dependencies": {},
-      "description": "Create Plane work items and comment on them through the public API v1, safe to retry through external_id.",
+      "description": "Create Plane work items, comment on them and change their state through the public API v1, safe to retry.",
       "keywords": [
         "plane",
         "issue",
@@ -61813,6 +61813,8 @@
         "ticket",
         "task",
         "comment",
+        "state",
+        "status",
         "project management",
         "tarefa"
       ],
@@ -62048,10 +62050,95 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "connections": {
+            "plane": {
+              "provider": "plane"
+            }
+          },
+          "description": "Moves a Plane work item (issue) to another state through the public API v1 (GET /api/v1/workspaces/{slug}/projects/{project_id}/states/, GET .../issues/{issue_id}/, PATCH .../issues/{issue_id}/). Accepts the state by name (case-insensitive) or UUID; an unknown state fails with not_found listing the project's states. Authenticates with the plane connection (apiKey, X-API-Key; apiBase for a self-hosted Plane). When the issue is already in that state, no PATCH is sent and the node answers status unchanged, so repeating or retrying the step never causes a double effect.",
+          "effects": [
+            "plane.write"
+          ],
+          "errors": [
+            "invalid_input",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "rate_limited",
+            "upstream_unavailable",
+            "timeout"
+          ],
+          "id": "plane/set-state@1",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "issueId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "state": {
+                "description": "State name (case-insensitive, e.g. \"In Progress\" or \"Done\") or state UUID.",
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "workspaceSlug": {
+                "description": "The workspace's slug, as in app.plane.so/<slug>/.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceSlug",
+              "projectId",
+              "issueId",
+              "state"
+            ],
+            "type": "object"
+          },
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "The issue's id.",
+                "type": "string"
+              },
+              "state": {
+                "description": "The target state's name in Plane.",
+                "type": "string"
+              },
+              "stateId": {
+                "description": "The target state's UUID.",
+                "type": "string"
+              },
+              "status": {
+                "description": "unchanged: the issue was already in this state, so no PATCH was sent.",
+                "enum": [
+                  "updated",
+                  "unchanged"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "id",
+              "stateId",
+              "state"
+            ],
+            "type": "object"
+          }
         }
       ],
       "path": "connectors/dev/plane",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     {
       "category": "dev",
