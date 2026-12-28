@@ -6,10 +6,10 @@
 // (never an IP address or localhost) and redirects are not followed, unless the connection sets insecureEndpoints.
 // No push service takes an idempotency key, so a step that has started before (ctx.stepStarts > 1) sends nothing
 // and answers maybe_sent; each message carries a Topic from ctx.stepKey, so a duplicate still waiting in the push
-// service replaces the first.
+// service replaces the first. With the input `topic`, every later message on that topic does.
 import { createCipheriv, createECDH, createHash, createHmac, createPrivateKey, randomBytes, sign, type KeyObject } from "node:crypto";
 
-type Input = { tokens: string[]; title: string; body: string; data?: Record<string, string>; badge?: number };
+type Input = { tokens: string[]; title: string; body: string; data?: Record<string, string>; badge?: number; ttlSeconds?: number; urgency?: "very-low" | "low" | "normal" | "high"; topic?: string };
 type Conn = { vapidPublicKey?: string; vapidPrivateKey?: string; subject?: string; insecureEndpoints?: string | boolean };
 type Ctx = { stepKey?: string | null; stepStarts?: number | null; connections?: { webpush?: Conn } };
 type Failure = { token: string; reason: string };
@@ -131,7 +131,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
   if ((ctx.stepStarts ?? 1) > 1) return { status: "maybe_sent", sent: 0, failed: [] };
 
   const insecure = conn.insecureEndpoints === true || conn.insecureEndpoints === "true";
-  const topic = ctx.stepKey ? createHash("sha256").update(ctx.stepKey).digest("base64url").slice(0, 32) : null;
+  const about = input.topic ?? ctx.stepKey;
+  const topic = about ? createHash("sha256").update(about).digest("base64url").slice(0, 32) : null;
   const vapid = new Map<string, string>(); // one JWT per push service origin
   const results = await pool(input.tokens, CONCURRENCY, async (token): Promise<Result> => {
     const sub = parseSubscription(token, insecure);
@@ -146,8 +147,8 @@ export default async function execute(input: Input, ctx: Ctx): Promise<Output> {
     if (!vapid.has(origin)) vapid.set(origin, vapidHeader(key, conn.vapidPublicKey!, conn.subject!, origin));
     const headers: Record<string, string> = {
       authorization: vapid.get(origin)!,
-      ttl: String(TTL_SECONDS),
-      urgency: "normal",
+      ttl: String(input.ttlSeconds ?? TTL_SECONDS),
+      urgency: input.urgency ?? "normal",
       "content-encoding": "aes128gcm",
       "content-type": "application/octet-stream",
     };

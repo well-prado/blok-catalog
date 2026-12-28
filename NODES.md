@@ -4312,15 +4312,15 @@ Sends a message to a space, or to a person by id or e-mail: give exactly one of 
 
 ## webpush/send@1
 
-Sends a notification to browser push subscriptions with the Web Push protocol: the payload ({title, body, data, badge} as JSON) encrypted for each subscription with aes128gcm (RFC 8291) and each request signed with VAPID (RFC 8292). A token is a PushSubscription's JSON string ({endpoint, keys: {p256dh, auth}}), as the browser's subscription.toJSON() gives it. The webpush connection holds vapidPublicKey, vapidPrivateKey (base64url) and subject (mailto: or https:). Only https endpoints on a host name are reached, never an IP address or localhost, and redirects are not followed (connection field insecureEndpoints=true lifts that, for tests). Answers how many push services accepted and, per failed token, a reason: expired (404/410: the subscription is gone, delete it), invalid_token (not a usable subscription) or the error code its push service answered. Throws only when nothing was sent and no failure was the token's own. Push services take no idempotency key: each message carries a Topic from the step key, and a step that has started before sends nothing and answers status maybe_sent.
+Sends a notification to browser push subscriptions with the Web Push protocol: the payload ({title, body, data, badge} as JSON) encrypted for each subscription with aes128gcm (RFC 8291) and each request signed with VAPID (RFC 8292). A token is a PushSubscription's JSON string ({endpoint, keys: {p256dh, auth}}), as the browser's subscription.toJSON() gives it. The webpush connection holds vapidPublicKey, vapidPrivateKey (base64url) and subject (mailto: or https:). Only https endpoints on a host name are reached, never an IP address or localhost, and redirects are not followed (connection field insecureEndpoints=true lifts that, for tests). Answers how many push services accepted and, per failed token, a reason: expired (404/410: the subscription is gone, delete it), invalid_token (not a usable subscription) or the error code its push service answered. Throws only when nothing was sent and no failure was the token's own. Push services take no idempotency key: each message carries a Topic from the input topic, or from the step key, and a step that has started before sends nothing and answers status maybe_sent.
 
-- Input: `badge` integer, `body` string (required), `data` object, `title` string (required), `tokens` array (required)
+- Input: `badge` integer, `body` string (required), `data` object, `title` string (required), `tokens` array (required), `topic` string, `ttlSeconds` integer, `urgency` string
 - Output: `failed` array (required), `sent` integer (required), `status` string (required)
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `webpush.send`
 - Connections: `webpush`
 - Add: `blokctl node add webpush/send@1`
-- Version: 0.1.2 (connector webpush)
+- Version: 0.2.0 (connector webpush)
 
 ## whatsapp-cloud/confirm-webhook@1
 

@@ -110,6 +110,19 @@ test("the Topic comes from the step key: the same step sends the same topic, non
   expect(topics[3]).toBeNull();
 });
 
+test("ttlSeconds, urgency and topic go to the push service; without them it is four weeks, normal, the step", async () => {
+  const { token } = browser("/push/a");
+  await execute({ tokens: [token], ...msg }, ctx());
+  await execute({ tokens: [token], ...msg, ttlSeconds: 0, urgency: "high", topic: "order:42" }, ctx());
+  await execute({ tokens: [token], ...msg, topic: "order:42" }, ctx({ stepKey: "run_2:push" }));
+  const [plain, asked, later] = fake.requests.map((r) => ({ ttl: r.headers.get("ttl"), urgency: r.headers.get("urgency"), topic: r.headers.get("topic") }));
+  expect(plain).toMatchObject({ ttl: "2419200", urgency: "normal" });
+  expect(asked).toMatchObject({ ttl: "0", urgency: "high" });
+  expect(asked!.topic).toMatch(/^[A-Za-z0-9_-]{32}$/);
+  expect(later!.topic).toBe(asked!.topic);
+  expect(plain!.topic).not.toBe(asked!.topic);
+});
+
 test("a step that started before sends nothing and answers maybe_sent", async () => {
   const out = await execute({ tokens: [browser("/push/a").token], ...msg }, ctx({ stepStarts: 2, attempt: 2 }));
   expect(out).toEqual({ status: "maybe_sent", sent: 0, failed: [] });
