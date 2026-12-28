@@ -4,7 +4,7 @@ Sends push notifications to Expo / React Native apps through the Expo push API (
 
 | Node | Implements | What it does | Errors | Effects |
 |---|---|---|---|---|
-| `expo/send@1` | `push/send@1` | `{tokens[], title, body, data?, badge?}` → `{status: "sent" \| "maybe_sent", sent, failed[{token, reason}], tickets?[{token, id}]}`: batches of 100 messages, one after another | `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout` | `expo.send` |
+| `expo/send@1` | `push/send@1` | `{tokens[], title, body, data?, badge?, ttlSeconds?, urgency?, topic?, channelId?}` → `{status: "sent" \| "maybe_sent", sent, failed[{token, reason}], tickets?[{token, id}]}`: batches of 100 messages, one after another | `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout` | `expo.send` |
 
 `failed[].reason` is `expired` (ticket error `DeviceNotRegistered`: delete the token), `invalid_token` (not
 `ExponentPushToken[..]`/`ExpoPushToken[..]`, never sent), Expo's ticket error as is (`MessageTooBig`,
@@ -14,7 +14,12 @@ after another batch went out. The node throws only when nothing was sent and no 
 An ok ticket means Expo took the message, not that the device got it: `tickets` gives each ticket id, for Expo's
 `getReceipts` later (where a late `DeviceNotRegistered` also shows up).
 
+`ttlSeconds` is how long it is worth to a phone that is off, `urgency: "high"` wakes a sleeping Android, `topic` makes a
+later one take the place of an earlier one, and `channelId` is the Android channel, which the app must have made.
+
 ## Connection
+
+The connection is optional: Expo asks for no key until the project turns on enhanced push security.
 
 `expo`, provider `expo`: `accessToken` (optional; needed when the Expo project turns on enhanced push security) and
 optional `apiBase` (default `https://exp.host`).
@@ -66,4 +71,5 @@ From `examples/expo-notify.json`:
 
 ## Changelog
 
+- 0.2.0 (2026-12-28): `ttlSeconds`, `urgency`, `topic` and `channelId`; the connection is optional (CAT-122).
 - 0.1.0 (2026-12-20): first version, with `expo/send@1` (Plane CAT-17).

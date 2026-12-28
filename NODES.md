@@ -2608,15 +2608,15 @@ Checks that an event comes from your server (the secret set-webhook gave it) and
 
 ## expo/send@1
 
-Sends a push notification to Expo push tokens (ExponentPushToken[..]) through the Expo push API, in batches of 100. The expo connection holds an optional accessToken (when the project turns on enhanced push security) and an optional apiBase. Answers how many Expo accepted, the ticket id per accepted token (to read its receipt later) and, per failed token, a reason: expired (DeviceNotRegistered: forget the token), invalid_token (not an Expo push token), Expo's ticket error (MessageTooBig, MessageRateExceeded, MismatchSenderId, InvalidCredentials) or the error code that stopped its batch. Throws only when nothing was sent and no failure was the token's own. Expo takes no idempotency key: a step that has started before sends nothing and answers status maybe_sent.
+Sends a push notification to Expo push tokens (ExponentPushToken[..]) through the Expo push API, in batches of 100. The expo connection may be left out: it holds an optional accessToken (when the project turns on enhanced push security) and an optional apiBase. ttlSeconds, urgency, topic and channelId say how long it is worth, how much it insists and what it replaces. Answers how many Expo accepted, the ticket id per accepted token (to read its receipt later) and, per failed token, a reason: expired (DeviceNotRegistered: forget the token), invalid_token (not an Expo push token), Expo's ticket error (MessageTooBig, MessageRateExceeded, MismatchSenderId, InvalidCredentials) or the error code that stopped its batch. Throws only when nothing was sent and no failure was the token's own. Expo takes no idempotency key: a step that has started before sends nothing and answers status maybe_sent.
 
-- Input: `badge` integer, `body` string (required), `data` object, `title` string (required), `tokens` array (required)
+- Input: `badge` integer, `body` string (required), `channelId` string, `data` object, `title` string (required), `tokens` array (required), `topic` string, `ttlSeconds` integer, `urgency` string
 - Output: `failed` array (required), `sent` integer (required), `status` string (required), `tickets` array
 - Errors: `invalid_input`, `unauthorized`, `forbidden`, `rate_limited`, `upstream_unavailable`, `timeout`
 - Effects: `expo.send`
 - Connections: `expo`
 - Add: `blokctl node add expo/send@1`
-- Version: 0.1.2 (connector expo)
+- Version: 0.2.0 (connector expo)
 
 ## getstream/send-message@1
 
